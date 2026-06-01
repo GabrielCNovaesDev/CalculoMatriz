@@ -2,44 +2,42 @@
 
 import { Matrix } from "@/lib/matrix";
 
-interface MatrixInputProps {
+type Props = {
   matrix: Matrix;
-  onChange: (matrix: Matrix) => void;
+  onChange: (m: Matrix) => void;
   label?: string;
-}
+};
 
-export function MatrixInput({ matrix, onChange, label }: MatrixInputProps) {
-  const rows = matrix.length;
-  const cols = matrix[0]?.length ?? 0;
+const cellClass =
+  "w-16 h-10 text-center bg-gray-800 border border-gray-600 rounded text-white text-sm focus:border-blue-500 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none";
 
-  function handleChange(i: number, j: number, value: string) {
+export function MatrixInput({ matrix, onChange, label }: Props) {
+  function update(i: number, j: number, value: string) {
     const num = value === "" || value === "-" ? 0 : parseFloat(value);
-    const newMatrix = matrix.map((row) => [...row]);
-    newMatrix[i][j] = isNaN(num) ? 0 : num;
-    onChange(newMatrix);
+    const novo = matrix.map((row) => [...row]);
+    novo[i][j] = Number.isNaN(num) ? 0 : num;
+    onChange(novo);
   }
 
   return (
     <div>
       {label && <p className="text-sm font-medium text-gray-300 mb-2">{label}</p>}
-      <div className="inline-block">
-        <div className="border-l-2 border-r-2 border-gray-500 px-2 py-1">
-          {Array.from({ length: rows }, (_, i) => (
-            <div key={i} className="flex gap-1 mb-1 last:mb-0">
-              {Array.from({ length: cols }, (_, j) => (
-                <input
-                  key={j}
-                  type="number"
-                  step="any"
-                  value={matrix[i][j] === 0 ? "" : matrix[i][j]}
-                  onChange={(e) => handleChange(i, j, e.target.value)}
-                  className="w-16 h-10 text-center bg-gray-800 border border-gray-600 rounded text-white text-sm focus:border-blue-500 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                  placeholder="0"
-                />
-              ))}
-            </div>
-          ))}
-        </div>
+      <div className="inline-block border-l-2 border-r-2 border-gray-500 px-2 py-1">
+        {matrix.map((row, i) => (
+          <div key={i} className="flex gap-1 mb-1 last:mb-0">
+            {row.map((val, j) => (
+              <input
+                key={j}
+                type="number"
+                step="any"
+                value={val === 0 ? "" : val}
+                onChange={(e) => update(i, j, e.target.value)}
+                placeholder="0"
+                className={cellClass}
+              />
+            ))}
+          </div>
+        ))}
       </div>
     </div>
   );
